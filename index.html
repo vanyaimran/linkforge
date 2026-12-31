@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkForge | IPC lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:#152642;font:15px/1.5 "Segoe UI",sans-serif}
+main,nav{width:min(1080px,92%);margin:auto}
+header{background:#12223d;color:white}
+nav,.row,form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{height:66px}nav strong{font-size:22px;letter-spacing:-1px}
+.logo{color:#54dfc2;margin-right:8px}
+small,label,summary{font-size:13px;font-weight:600}
+nav small{color:#b6c7df}
+h1{font-size:30px;letter-spacing:-1px;margin:0}
+h2{font-size:17px;margin:0 0 7px}
+p{margin:4px 0;color:#51637a}
+main{padding:28px 0}
+.box,article,details{background:white;border:1px solid #dae1ea;border-radius:14px;padding:20px;margin-top:18px}
+form{margin-top:8px}
+input,button{font:inherit;border-radius:8px;padding:12px 15px}
+input{min-width:0;flex:1;border:1px solid #adbbcd;color:inherit}
+button{background:#1559cb;color:white;border:0;cursor:pointer;font-weight:600}
+button:hover{background:#12469b}button:disabled{opacity:.65;cursor:wait}
+#sample{background:none;color:#1559cb;font-size:13px;padding:0}
+#status,.badge{color:#375472;background:#e8eff8;font-size:12px;font-weight:600;padding:5px 10px;border-radius:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+article{border-top:4px solid #b5c3d8;min-width:0}
+article b{color:#1559cb;font:600 13px Consolas,monospace}
+article h2{margin-top:16px}
+article p{font-size:14px}
+article output{display:block;margin-top:12px;font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.active{border-top-color:#276ae3}.wait{border-top-color:#d69529}.ok{border-top-color:#009980}
+.ok .badge,#status.ok{background:#dbf6ed;color:#076352}
+.wait .badge{background:#fff2d8;color:#905509}
+#clean{font:600 18px/1.5 Consolas,monospace;overflow-wrap:anywhere;color:#086954}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:12px;margin-top:16px;border-top:1px solid #e4e9ef;padding-top:14px}
+.metrics small{color:#51637a}.metrics b{display:block;font-size:21px;overflow-wrap:anywhere}
+summary{cursor:pointer}#log{font:13px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#error{color:#ab2434}footer{margin-top:15px;color:#52627a;font-size:13px}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:0}.metrics{grid-template-columns:1fr 1fr}form{align-items:stretch;flex-direction:column}nav small{font-size:11px}h1{font-size:24px}}
+body{background:#faf6f8;color:#301629}header{background:#2b1028}.logo{color:#ff98c6}
+#go{background:#841653}#go:hover{background:#54133e}#sample,article b{color:#841653}
+.signals{display:flex;gap:14px 32px;flex-wrap:wrap;border-top:1px solid #eadfe5;padding-top:14px;margin-top:16px}
+.signals b{color:#841653;font-family:monospace}
+</style>
+<header><nav><strong><span class="logo">▰ ▰</span>LinkForge</strong><small>BNU &nbsp; / &nbsp; OS LAB &nbsp; / &nbsp; 217</small></nav></header>
+<main>
+<div class="row"><h1>Linux process communication</h1><span id="status" role="status">Ready</span></div>
+<p>Follow one sentence through two pipes and a shared buffer. Two semaphores control when the workers can continue.</p>
+<section class="box">
+<div class="row"><label for="text">Input text</label><button id="sample">Load example</button></div>
+<form id="form"><input id="text" maxlength="500" placeholder="Enter a sentence" required><button id="go">Run workflow →</button></form>
+<p><small id="count">0 / 500</small> · Printable English text, numbers and punctuation</p>
+<div id="error" role="alert"></div>
+</section>
+<div class="grid">
+<article id="p1"><div class="row"><b>P1 · PID —</b><span class="badge">Idle</span></div><h2>Receive</h2><p>Read pipe 1 and forward the original text through pipe 2.</p><output></output></article>
+<article id="p2"><div class="row"><b>P2 · PID —</b><span class="badge">Idle</span></div><h2>Process &amp; store</h2><p>Trim spaces, convert to uppercase and write to shared memory.</p><output></output></article>
+<article id="p3"><div class="row"><b>P3 · PID —</b><span class="badge">Idle</span></div><h2>Read &amp; analyse</h2><p>Wait for ready, copy the text and acknowledge the read.</p><output></output></article>
+</div>
+<section class="box"><div class="row"><h2>Shared memory snapshot</h2><small id="sync">Waiting for a run</small></div>
+<div id="clean">—</div>
+<div class="signals" aria-live="polite">
+<div><b>ready · P2 → P3</b> &nbsp; <span id="readySignal">No run yet</span></div>
+<div><b>copied · P3 → P2</b> &nbsp; <span id="copySignal">No run yet</span></div>
+</div>
+<div class="metrics"><div><small>Words</small><b id="words">—</b></div><div><small>Characters</small><b id="chars">—</b></div><div><small>Letters</small><b id="letters">—</b></div><div><small>Longest token</small><b id="longest">—</b></div></div>
+<p><small>Counts use the processed text. Spaces separate words. Punctuation stays attached.</small></p></section>
+<details open><summary>Live event log</summary><div id="log">No events yet.</div></details>
+<footer>Waniya Imran &nbsp; · &nbsp; Awais Khalid &nbsp; / &nbsp; Operating Systems Lab</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+function counter(){el('count').textContent=el('text').value.length+' / 500'}
+el('text').oninput=counter
+el('sample').onclick=()=>{el('text').value='Operating   systems connect processes';counter()}
+function stage(n,pid,state,style,message){
+ const card=el('p'+n)
+ card.className=style
+ card.querySelector('b').textContent='P'+n+' · PID '+pid
+ card.querySelector('span').textContent=state
+ card.querySelector('output').textContent=message
+}
+function display(line){
+ const [key,pid,msg]=line.split('\t')
+ el('log').textContent+= 'PID '+pid+'  '+key+'  '+msg+'\n'
+ if(key==='error')throw Error(msg)
+ if(key==='received')stage(1,pid,'Received','active',msg)
+ if(key==='processing'){
+   el('p1').className='ok';el('p1').querySelector('span').textContent='Forwarded'
+   stage(2,pid,'Processing','active',msg)
+ }
+ if(key==='stored'){
+   stage(2,pid,'Stored','active','Waiting for confirmation')
+   el('clean').textContent=msg;el('sync').textContent='Written by P2'
+ }
+ if(key==='waiting')stage(3,pid,'Waiting','wait','Waiting for ready')
+ if(key==='reading'){el('readySignal').textContent='P3 copied the text';stage(3,pid,'Reading','active',msg);el('sync').textContent='Read by P3'}
+ if(key==='ack'){el('copySignal').textContent='P2 received confirmation';stage(2,pid,'Confirmed','ok',msg);el('sync').textContent='Copy confirmed'}
+ if(key==='result'){
+   stage(3,pid,'Analysed','ok','Analysis complete')
+   const values=msg.split(' ')
+   ;['words','chars','letters','longest'].forEach((id,i)=>el(id).textContent=values[i])
+ }
+ if(key==='done'){el('status').textContent='Completed';el('status').className='ok'}
+}
+el('form').onsubmit=async e=>{
+ e.preventDefault()
+ const text=el('text').value
+ el('error').textContent=''
+ if(!text.trim() || /[^ -~]/.test(text)){el('error').textContent='Enter printable ASCII text, including at least one non-space character.';return}
+ el('go').disabled=el('text').disabled=el('sample').disabled=true
+ el('status').textContent='Running';el('status').className=''
+ el('readySignal').textContent='Awaiting read'
+ el('copySignal').textContent='Awaiting confirmation'
+ el('sync').textContent='Waiting for P2';el('log').textContent=''
+ for(let n=1;n<=3;n++)stage(n,'—','Idle','','')
+ for(const id of ['clean','words','chars','letters','longest'])el(id).textContent='—'
+ try{
+   const r=await fetch('/run',{method:'POST',body:text})
+   if(!r.ok)throw Error('Open the URL shown in the launcher and retry.')
+   const reader=r.body.getReader(),decoder=new TextDecoder()
+   let pending=''
+   while(true){
+     const chunk=await reader.read()
+     if(chunk.done)break
+     const lines=(pending+decoder.decode(chunk.value,{stream:true})).split('\n')
+     pending=lines.pop()
+     for(const line of lines)display(line)
+   }
+   if(el('status').textContent!=='Completed')throw Error('Run interrupted. Check the launcher.')
+ }catch(err){el('status').textContent='Stopped';el('error').textContent=err.message}
+ finally{el('go').disabled=el('text').disabled=el('sample').disabled=false}
+}
+</script></html>

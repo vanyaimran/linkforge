@@ -1,0 +1,29 @@
+LINKFORGE | BNU LAB-217 | Waniya Imran and Awais Khalid
+
+1. Extract the whole archive. Open the folder that contains linkforge.cpp.
+2. On Windows with Ubuntu WSL, double-click START_LinkForge.bat.
+   Alternatively type cmd into the File Explorer address bar, press Enter,
+   then in the black window run
+       wsl -e bash run.sh
+   On Linux, open a terminal in this folder and run bash run.sh.
+3. Keep that window open. After "Open http://127.0.0.1:8765" appears,
+   open that exact address in Chrome or Edge if it did not open automatically.
+   Opening index.html directly cannot start Linux processes.
+4. Click Load example, then Run workflow. Follow the process IDs in the log.
+   Stop the server with Ctrl+C after the demo.
+
+Requires g++ and Python 3.8+ in Linux. No third-party Python packages.
+If missing, in Windows Command Prompt run
+    wsl -u root -e apt-get update
+    wsl -u root -e apt-get install -y g++ python3
+If port 8765 is busy, close the previous LinkForge server before restarting.
+If the page cannot connect, try the URL from the same machine and check the
+launcher for compiler errors. Use the numeric address exactly as printed.
+The local server is for classroom demonstration. Do not expose it publicly.
+
+Optional tests after compilation, from the same folder in Windows CMD
+    wsl -e python3 test.py
+Standalone C++ demo without a browser
+    wsl -e ./linkforge
+Type one sentence and press Enter. Use ./linkforge --fast on Linux to remove
+the demonstration delays. The same synchronization still runs.

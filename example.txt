@@ -1,0 +1,9 @@
+start	9	Coordinator created two pipes and shared memory
+waiting	12	Waiting for the ready semaphore
+received	10	hello   BNU
+processing	11	Normalizing spaces and converting to uppercase
+stored	11	HELLO BNU
+reading	12	HELLO BNU
+ack	11	Copy confirmed by P3
+result	12	2 9 8 HELLO
+done	9	All three children exited and resources were released
